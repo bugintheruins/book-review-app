@@ -2,6 +2,8 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import service.BookService
 import model.Book
 import utils.readNextInt
+import utils.readNextLine
+
 
 
 val bookService = BookService()
@@ -35,11 +37,11 @@ fun runMenu () {
             2 -> listBooks()
             3 -> updateBook()
             4 -> deleteBook()
-            -1 -> logger.info { "Exiting Book App" }
+            0 -> logger.info { "Exiting Book App" }
 
             else -> println("Invalid Option")
         }
-    } while (input != -1)
+    } while (input != 0)
 }
 
 private val logger = KotlinLogging.logger {}
@@ -70,8 +72,7 @@ fun listBooks() {
 }
 
 fun deleteBook() {
-    print ("enter ID to delete: ")
-    val id = readln().toInt()
+    val id = readNextInt("enter ID to delete: ")
 
     if (bookService.deleteBook(id)){
         println ("Your Book was Deleted")
@@ -82,20 +83,17 @@ fun deleteBook() {
 }
 
 fun updateBook(){
-    print("Enter ID to update: ")
-    val id = readln().toInt()
-
-    print("Title: ")
-    val title = readlnOrNull() ?: ""
-
-    print("Author: ")
-    val author = readlnOrNull() ?: ""
-
-    print("Rating: ")
-    val rating = readlnOrNull()?.toIntOrNull() ?: 1
-
-    print("Genre: ")
-    val genre = readlnOrNull() ?: ""
+    val id = readNextInt("Enter ID to update: ")
+    val title = readNextLine("Title: ")
+    val author = readNextLine("Author: ")
+    val rating = readNextInt("Rating: ")
+    val genre = readNextLine("Genre: ")
 
     val updated = Book(id, title, author, rating, genre)
+
+if (bookService.updateBook(id, updated)){
+    println ("Book was Updated")
+} else{
+    println("Book not found")
+}
 }
