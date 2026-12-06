@@ -30,8 +30,8 @@ fun runMenu () {
         when(input) {
             1 -> addBook()
             2 -> listBooks()
-            3 -> println("Update book will be coded here")
-            4 -> println("Delete book will be coded here")
+            3 -> updateBook()
+            4 -> deleteBook()
             -1 -> println("Exiting App")
             else -> println("Invalid Option")
         }
@@ -59,4 +59,35 @@ fun addBook(){
 
 fun listBooks() {
     println(bookService.getBooks())
+}
+
+fun deleteBook() {
+    print ("enter ID to delete: ")
+    val id = readln().toInt()
+
+    if (bookService.deleteBook(id)){
+        println ("Your Book was Deleted")
+    }
+    else {
+        println("no book found")
+    }
+}
+
+fun updateBook(){
+    print("Enter ID to update: ")
+    val id = readln().toInt()
+
+    print("Title: ")
+    val title = readlnOrNull() ?: ""
+
+    print("Author: ")
+    val author = readlnOrNull() ?: ""
+
+    print("Rating: ")
+    val rating = readlnOrNull()?.toIntOrNull() ?: 1
+
+    print("Genre: ")
+    val genre = readlnOrNull() ?: ""
+
+    val updated = Book(id, title, author, rating, genre)
 }
