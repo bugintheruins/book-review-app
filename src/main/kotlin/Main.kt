@@ -68,7 +68,14 @@ fun addBook(){
 }
 
 fun listBooks() {
-    println(bookService.getBooks())
+    val books = bookService.getBooks()
+    if (books.isEmpty()) {
+        println("No books found, want to add some?")
+    } else {
+        books.forEach { book ->
+            println("${book.id}] ${book.title} by ${book.author}. Rating: ${book.rating} out of 5 | Genre: ${book.genre}")
+        }
+    }
 }
 
 fun deleteBook() {
@@ -92,7 +99,7 @@ fun updateBook(){
     val updated = Book(id, title, author, rating, genre)
 
 if (bookService.updateBook(id, updated)){
-    println ("Book was Updated")
+    println ("Your book was Updated")
 } else{
     println("Book not found")
 }
