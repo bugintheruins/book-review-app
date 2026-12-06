@@ -1,3 +1,4 @@
+import io.github.oshai.kotlinlogging.KotlinLogging
 import service.BookService
 import model.Book
 import utils.readNextInt
@@ -34,12 +35,17 @@ fun runMenu () {
             2 -> listBooks()
             3 -> updateBook()
             4 -> deleteBook()
-            -1 -> println("Exiting App")
+            -1 -> logger.info { "Exiting Book App" }
+
             else -> println("Invalid Option")
         }
     } while (input != -1)
 }
+
+private val logger = KotlinLogging.logger {}
+
 fun main() {
+    logger.info { "Book App Started"}
     runMenu()
 }
 
