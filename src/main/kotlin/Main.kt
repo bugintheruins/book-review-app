@@ -1,5 +1,7 @@
 import service.BookService
 import model.Book
+import utils.readNextInt
+
 
 val bookService = BookService()
 
@@ -19,7 +21,7 @@ fun mainMenu(): Int {
          > |   0) Exit                      |
          > ----------------------------------
          > ==>> """.trimMargin(">"))
-    return readlnOrNull()?.toIntOrNull() ?: -1
+    return readNextInt("==>>")
 
 }
 
