@@ -101,5 +101,36 @@ inner class AddBooks {
             assertEquals(4, books.size)
         }
     }
-}
+    @Nested
+    inner class DeleteBooks {
+        @Test
+        fun `deleting an existing book returns true`(){
+            assertTrue(populatedBookService.deleteBook(1))
+        }
 
+        @Test
+        fun `deleting a non-existent book returns false`(){
+            assertFalse(populatedBookService.deleteBook(5))
+        }
+
+        @Test
+        fun `deleting an existing book reduces the bumber of books by one`(){
+            val sizeBefore = populatedBookService.getBooks().size
+            populatedBookService.deleteBook(2)
+            assertEquals(sizeBefore - 1, populatedBookService.getBooks().size)
+        }
+        @Test
+        fun `deleting a book removes the correct book`(){
+            populatedBookService.deleteBook(1)
+            assertFalse(populatedBookService.getBooks().any { it.id == 1 })
+        }
+        @Test
+        fun `deleting one book does not delete other books`() {
+            populatedBookService.deleteBook(3)
+            assertTrue(populatedBookService.getBooks().any { it.id == 0 })
+            assertTrue(populatedBookService.getBooks().any { it.id == 1 })
+            assertTrue(populatedBookService.getBooks().any { it.id == 2 })
+
+        }
+    }
+}
