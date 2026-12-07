@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Assertions.*
 import model.Book
+import kotlin.test.assertEquals
 
 private lateinit var emptyBookService: BookService
 private lateinit var populatedBookService: BookService
@@ -22,7 +23,7 @@ class BookServiceTest {
     fun setUp() {
         book1 = Book(0,"Test1", "Author1",1, "fiction", true)
         book2 = Book(0,"Test2", "Author2",2, "nonfiction", false)
-        book3 = Book(0,"Test3", "Author3",5, "scifi", false)
+        book3 = Book(0,"Test3", "Author3",5, "sc-ifi", false)
         book4 = Book(0,"Test4", "Author4",4, "horror", true)
         book5 = Book(0,"Test5", "Author5",5, "romance", false)
         emptyBookService = BookService()
@@ -72,10 +73,10 @@ inner class AddBooks {
         emptyBookService.addBook(book1)
         emptyBookService.addBook(book2)
 
-        val retrievedBook1 = emptyBookService.getBooks()[0]
-        val retrievedBook2 = emptyBookService.getBooks()[1]
-        assertEquals(false, retrievedBook1.isPrivate)
-        assertEquals(false, retrievedBook2.isPrivate)
+        val retrievedBook1 = emptyBookService.findBookbyID(1)
+        val retrievedBook2 = emptyBookService.findBookbyID(2)
+        assertEquals(false, retrievedBook1?.isPrivate)
+        assertEquals(false, retrievedBook2?.isPrivate)
 
     }
 
@@ -96,7 +97,7 @@ inner class AddBooks {
         }
 
         @Test
-        fun `getBooks returns all books when sesrvice is populated`() {
+        fun `getBooks returns all books when service is populated`() {
             val books = populatedBookService.getBooks()
             assertEquals(4, books.size)
         }
@@ -114,7 +115,7 @@ inner class AddBooks {
         }
 
         @Test
-        fun `deleting an existing book reduces the bumber of books by one`(){
+        fun `deleting an existing book reduces the number of books by one`(){
             val sizeBefore = populatedBookService.getBooks().size
             populatedBookService.deleteBook(2)
             assertEquals(sizeBefore - 1, populatedBookService.getBooks().size)
@@ -133,4 +134,56 @@ inner class AddBooks {
 
         }
     }
+    @Nested
+    inner class UpdateBooks {
+        @Test
+        fun `updating an existing book returns true`(){
+            val updated = Book(1, "new title", "new author", 1, "comedy", false)
+            assertTrue(populatedBookService.updateBook(1, updated))
+
+        }
+        @Test
+        fun `updating a non-existent book returns false`(){
+            val updated = Book(10, "New Title", "New Author", 2, "Baking", false)
+            assertFalse(populatedBookService.updateBook(10, updated))
+        }
+
+        @Test
+        fun `updating an empty service returns false`(){
+            val updated = Book(1,"New Title", "New Author", 2, "Baking", false)
+            assertFalse(emptyBookService.updateBook(1, updated))
+        }
+
+        @Test
+        fun `updating a book changes its stored values`(){
+            val updated = Book(1,"New Title", "New Author", 2, "Baking", false)
+            populatedBookService.updateBook(1, updated)
+            val retrieved = populatedBookService.findBookbyID(1)
+            assertEquals("New Title",retrieved?.title)
+            assertEquals("New Author", retrieved?.author)
+            assertEquals(2, retrieved?.rating)
+            assertEquals("Baking", retrieved?.genre)
+            assertFalse(retrieved?.isPrivate?: true)
+
+
+        }
+
+
+
+        @Test
+        fun `updating a book does not change the number of books`() {
+            val sizeBefore = populatedBookService.getBooks().size
+            val updated = Book(1, "New Title", "New Author", 2, "Baking", false)
+            populatedBookService.updateBook(1, updated)
+            assertEquals(sizeBefore, populatedBookService.getBooks().size)
+        }
+        @Test
+        fun `updating an existing book preserves its id`(){
+            val updated = Book(99, "new title", "new author", 2, "Baking", false)
+            populatedBookService.updateBook(1, updated)
+            assertEquals(1, populatedBookService.getBooks()[1].id)
+        }
+    }
+
+
 }

@@ -20,12 +20,16 @@ class BookService {
         return books.removeIf { it.id == id }
     }
 
-    fun updateBook(id:Int, updated: Book): Boolean {
+    fun updateBook(id: Int, updated: Book): Boolean {
         val index = books.indexOfFirst {it.id == id}
         if (index != -1) {
+            updated.id = id
             books[index] = updated
                 return true
             }
         return false
+    }
+    fun findBookbyID(id: Int): Book? {
+        return books.find { it.id == id }
     }
 }
