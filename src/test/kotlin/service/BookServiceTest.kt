@@ -116,6 +116,49 @@ inner class AddBooks {
 
             assertTrue(publicList.isEmpty())
         }
+@Test
+fun `getBooksByGenre handles empty list`() {
+    val result = emptyBookService.getBooksByGenre("Horror")
+    assertTrue(result.isEmpty())
+}
+        @Test
+        fun `getBooksByGenre returns all matching Books when all match`() {
+            emptyBookService.addBook(Book(0, "A", "Author A", 1, "Horror", false))
+            emptyBookService.addBook(Book(0, "B", "Author B", 2, "Horror", false))
+            emptyBookService.addBook(Book(0, "C", "Author C", 3, "Horror", false))
+
+            assertEquals(3, emptyBookService.numberOfBooks())
+            val result = emptyBookService.getBooksByGenre("Horror")
+
+            assertEquals(3, result.size)
+            assertTrue(result.all { it.genre == "Horror" })
+        }
+
+        @Test
+        fun `getBooksByGenre returns no books when the Genre is not in the list` () {
+            val result = populatedBookService.getBooksByGenre("Invalid Genre")
+            assertTrue(result.isEmpty())
+        }
+
+        @Test
+        fun `getBooksByGenre returns matching genres regardless of case` () {
+            val result = populatedBookService.getBooksByGenre("Fiction")
+            assertEquals(1, result.size)
+            assertTrue(result.all { it.genre == "fiction" })
+        }
+
+        @Test
+        fun `getBooksByGenre excludes books whose categories do not match`() {
+            assertEquals(4, populatedBookService.numberOfBooks())
+
+            val result = populatedBookService.getBooksByGenre("Fiction")
+            assertEquals(1, result.size)
+
+            assertTrue(result.contains(book1))
+            assertFalse(result.contains(book2))
+            assertFalse(result.contains(book3))
+            assertFalse(result.contains(book4))
+        }
 
 
     }

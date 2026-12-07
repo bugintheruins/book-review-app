@@ -73,4 +73,13 @@ class BookService {
         }
         return result
     }
+    fun getBooksByGenre(genre: String): List<Book> {
+        val result = ArrayList<Book>()
+        for (book in books) {
+            if (book.genre.equals(genre, ignoreCase = true)) {
+                result.add(book)
+            }
+        }
+        return result
+    }
 }
