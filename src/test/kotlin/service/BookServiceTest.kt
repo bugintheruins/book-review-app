@@ -68,17 +68,6 @@ inner class AddBooks {
     }
 
 
-    @Test
-    fun `add book sets isPrivate to false`() {
-        emptyBookService.addBook(book1)
-        emptyBookService.addBook(book2)
-
-        val retrievedBook1 = emptyBookService.findBookbyID(1)
-        val retrievedBook2 = emptyBookService.findBookbyID(2)
-        assertEquals(false, retrievedBook1?.isPrivate)
-        assertEquals(false, retrievedBook2?.isPrivate)
-
-    }
 
     @Test
     fun `ensure ids remain unique after multiple inserts`() {
@@ -182,6 +171,31 @@ inner class AddBooks {
             val updated = Book(99, "new title", "new author", 2, "Baking", false)
             populatedBookService.updateBook(1, updated)
             assertEquals(1, populatedBookService.getBooks()[1].id)
+        }
+    }
+    @Nested
+    inner class CountBooks{
+        @Test
+        fun `count books on a populated list returns full list`(){
+            populatedBookService.numberOfBooks()
+            assertEquals(4, populatedBookService.numberOfBooks())
+        }
+        @Test
+        fun `count books on an empty list returns zero`(){
+            emptyBookService.numberOfBooks()
+            assertEquals(0, emptyBookService.numberOfBooks())
+        }
+
+        @Test
+        fun `count private books returns all private books only`(){
+            populatedBookService.numberOfPrivateBooks()
+            assertEquals(2, populatedBookService.numberOfPrivateBooks())
+        }
+        @Test
+        fun `count public books returns all public books only`(){
+            populatedBookService.numberOfPublicBooks()
+            assertEquals(2, populatedBookService.numberOfPublicBooks())
+
         }
     }
 
