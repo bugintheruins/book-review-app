@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Assertions.*
 import model.Book
-import kotlin.test.assertEquals
+
 
 private lateinit var emptyBookService: BookService
 private lateinit var populatedBookService: BookService
@@ -90,6 +90,34 @@ inner class AddBooks {
             val books = populatedBookService.getBooks()
             assertEquals(4, books.size)
         }
+
+        @Test
+        fun`getPublicBooks returns only nonprivate books`(){
+            populatedBookService.privateBook(book1.id)
+            populatedBookService.privateBook(book2.id)
+
+            val publicList = populatedBookService.getPublicBooks()
+            assertEquals(1, publicList.size)
+            assertTrue(publicList.all { !it.isPrivate})
+        }
+        @Test
+        fun `getPublicBooks returns empty list when no books are stored`() {
+            val publicList = emptyBookService.getPublicBooks()
+            assertTrue(publicList.isEmpty())
+        }
+        @Test
+        fun `getPublicBooks returns empty list when all books are private`() {
+            populatedBookService.privateBook(book1.id)
+            populatedBookService.privateBook(book2.id)
+            populatedBookService.privateBook(book3.id)
+            populatedBookService.privateBook(book4.id)
+
+            val publicList = populatedBookService.getPublicBooks()
+
+            assertTrue(publicList.isEmpty())
+        }
+
+
     }
     @Nested
     inner class DeleteBooks {
