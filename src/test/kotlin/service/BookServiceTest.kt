@@ -3,6 +3,7 @@ package service
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Assertions.*
 import model.Book
 
@@ -37,6 +38,8 @@ class BookServiceTest {
     fun tearDown() {
         println("test completed")
     }
+@Nested
+inner class AddBooks {
 
     @Test
     fun `add book to an empty service increases size correctly`() {
@@ -54,7 +57,7 @@ class BookServiceTest {
     }
 
     @Test
-    fun `add book stores correct values` (){
+    fun `add book stores correct values`() {
         emptyBookService.addBook(book1)
         val retrievedBook = populatedBookService.getBooks().first()
         assertEquals(book1.title, retrievedBook.title)
@@ -64,26 +67,39 @@ class BookServiceTest {
     }
 
 
-   @Test
-   fun`add book sets isPrivate to false` (){
-       emptyBookService.addBook(book1)
-       emptyBookService.addBook(book2)
+    @Test
+    fun `add book sets isPrivate to false`() {
+        emptyBookService.addBook(book1)
+        emptyBookService.addBook(book2)
 
-       val retrievedBook1 = emptyBookService.getBooks()[0]
-       val retrievedBook2 = emptyBookService.getBooks()[1]
-       assertEquals(false, retrievedBook1.isPrivate)
-       assertEquals(false, retrievedBook2.isPrivate)
+        val retrievedBook1 = emptyBookService.getBooks()[0]
+        val retrievedBook2 = emptyBookService.getBooks()[1]
+        assertEquals(false, retrievedBook1.isPrivate)
+        assertEquals(false, retrievedBook2.isPrivate)
 
-   }
+    }
 
     @Test
-    fun `ensure ids remain unique after multiple inserts`(){
+    fun `ensure ids remain unique after multiple inserts`() {
         assertEquals(0, populatedBookService.getBooks()[0].id)
         assertEquals(1, populatedBookService.getBooks()[1].id)
         assertEquals(2, populatedBookService.getBooks()[2].id)
         assertEquals(3, populatedBookService.getBooks()[3].id)
 
     }
+}
+    @Nested
+    inner class GetBooks {
+        @Test
+        fun `getBooks returns empty list when there are no books`() {
+            assertTrue(emptyBookService.getBooks().isEmpty())
+        }
 
+        @Test
+        fun `getBooks returns all books when sesrvice is populated`() {
+            val books = populatedBookService.getBooks()
+            assertEquals(4, books.size)
+        }
+    }
 }
 
