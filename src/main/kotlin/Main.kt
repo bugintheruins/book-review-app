@@ -1,6 +1,7 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
 import service.BookService
 import model.Book
+import utils.readNextBoolean
 import utils.readNextInt
 import utils.readNextLine
 
@@ -60,8 +61,9 @@ fun addBook(){
     val rating = readlnOrNull()?.toIntOrNull() ?: 1
     print("Genre: ")
     val genre = readlnOrNull() ?: ""
+
     bookService.addBook(
-        Book(0, title, author, rating, genre)
+        Book(0, title, author, rating, genre, true)
 
     )
     println("book added")
@@ -73,7 +75,7 @@ fun listBooks() {
         println("No books found, want to add some?")
     } else {
         books.forEach { book ->
-            println("${book.id}] ${book.title} by ${book.author}. Rating: ${book.rating} out of 5 | Genre: ${book.genre}")
+            println("${book.id}] ${book.title} by ${book.author}. Rating: ${book.rating} out of 5 | Genre: ${book.genre} | Is it Private? ${book.isPrivate}")
         }
     }
 }
@@ -95,8 +97,9 @@ fun updateBook(){
     val author = readNextLine("Author: ")
     val rating = readNextInt("Rating: ")
     val genre = readNextLine("Genre: ")
+    val isPrivate = readNextBoolean("Is Private?: ")
 
-    val updated = Book(id, title, author, rating, genre)
+    val updated = Book(id, title, author, rating, genre, isPrivate)
 
 if (bookService.updateBook(id, updated)){
     println ("Your book was Updated")
