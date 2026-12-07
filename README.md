@@ -6,4 +6,10 @@ This app allows a user to track their books, the authors, and give them a rating
 - Rate Book
 - Update Books
 - Save Books
+- Add Reviewer
+- Add Reviews
+- List Reviews
+- List Reviewers
+- List reviews for a book
+- Delete Reviews
   
