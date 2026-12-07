@@ -9,7 +9,7 @@ class BookService {
 
     fun addBook(book: Book) {
         book.id = getId()
-        book.isPrivate = false
+      //  book.isPrivate = false
         books.add(book)
 
     }
