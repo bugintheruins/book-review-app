@@ -9,7 +9,6 @@ class BookService {
 
     fun addBook(book: Book) {
         book.id = getId()
-      //  book.isPrivate = false
         books.add(book)
 
     }
@@ -57,11 +56,49 @@ class BookService {
         return count
     }
 
-    fun privateNote(id: Int): Boolean {
-        for (book in books) {
-            if (book.id == id && book.isPrivate)
-                return true
+    fun privateBook(id: Int): Boolean {
+        val book = findBookbyID(id)
+        if (book != null) {
+            book.isPrivate = true
+            return true
         }
         return false
     }
+    fun getPublicBooks(): List<Book> {
+        val result = ArrayList<Book>()
+        for (book in books) {
+            if (!book.isPrivate){
+                result.add(book)
+            }
+        }
+        return result
+    }
+    fun getPrivateBooks(): List<Book> {
+        val result = ArrayList<Book>()
+        for (book in books) {
+            if (book.isPrivate){
+                result.add(book)
+            }
+        }
+        return result
+    }
+    fun getBooksByGenre(genre: String): List<Book> {
+        val result = ArrayList<Book>()
+        for (book in books) {
+            if (book.genre.equals(genre, ignoreCase = true)) {
+                result.add(book)
+            }
+        }
+        return result
+    }
+    fun getBooksByRating(rating: Int): List<Book> {
+        val result = ArrayList<Book>()
+        for (book in books) {
+            if (book.rating.equals(rating)){
+                result.add(book)
+            }
+        }
+        return result
+    }
+
 }
