@@ -73,6 +73,15 @@ class BookService {
         }
         return result
     }
+    fun getPrivateBooks(): List<Book> {
+        val result = ArrayList<Book>()
+        for (book in books) {
+            if (book.isPrivate){
+                result.add(book)
+            }
+        }
+        return result
+    }
     fun getBooksByGenre(genre: String): List<Book> {
         val result = ArrayList<Book>()
         for (book in books) {
@@ -82,4 +91,14 @@ class BookService {
         }
         return result
     }
+    fun getBooksByRating(rating: Int): List<Book> {
+        val result = ArrayList<Book>()
+        for (book in books) {
+            if (book.rating.equals(rating)){
+                result.add(book)
+            }
+        }
+        return result
+    }
+
 }
