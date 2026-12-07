@@ -2,13 +2,16 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import service.BookService
 import model.Book
 import persistence.XMLSerializer
+import persistence.JSONSerializer
 import utils.readNextBoolean
 import utils.readNextInt
 import utils.readNextLine
 import java.io.File
 
 
-val bookService = BookService(XMLSerializer(File("books.xml")))
+//val bookService = BookService(XMLSerializer(File("books.xml")))
+val bookService = BookService(JSONSerializer(File("books.json")))
+
 
 
 fun mainMenu(): Int {
