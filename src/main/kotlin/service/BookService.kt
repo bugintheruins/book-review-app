@@ -9,6 +9,7 @@ class BookService (serializerType: Serializer){
     private var lastId = 0
     private fun getId(): Int = lastId++
 
+
     //fixed issue with ids overlapping when first loading
     fun load() {
         val array = serializer.read(Array<Book>::class.java)

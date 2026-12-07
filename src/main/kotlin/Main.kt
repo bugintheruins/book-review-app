@@ -1,8 +1,12 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
 import service.BookService
 import model.Book
+import model.Review
+import model.Reviewer
 import persistence.XMLSerializer
 import persistence.JSONSerializer
+import service.ReviewService
+import service.ReviewerService
 import utils.readNextBoolean
 import utils.readNextInt
 import utils.readNextLine
@@ -12,6 +16,13 @@ import java.io.File
 //val bookService = BookService(XMLSerializer(File("books.xml")))
 val bookService = BookService(JSONSerializer(File("books.json")))
 
+val reviewerService = ReviewerService(JSONSerializer(File("reviewers.json")))
+
+val reviewService = ReviewService(
+    JSONSerializer(File("reviews.json")),
+    bookService,
+    reviewerService
+)
 
 
 fun mainMenu(): Int {
@@ -28,6 +39,13 @@ fun mainMenu(): Int {
          > ----------------------------------
          > |  5) Save Book                  |
          > |  6) Load Books                 |
+         > ----------------------------------
+         > |  7) Add a Reviewer             |
+         > |  8) Add a Review               |
+         > |  9) List reviews               |
+         > |  10) List reviewers            |
+         > |  11) List reviews for a book   |
+         > |  12) Delete a Review           |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -49,7 +67,16 @@ fun runMenu () {
             5 -> save()
             6 -> load()
 
-            0 -> logger.info { "Exiting Book App" }
+            7 -> addReviewer()
+            8 -> addReview()
+            9 -> listReviews()
+            10 -> listReviewers()
+            11 -> listReviewsForBook()
+            12 -> deleteReview()
+
+//autosave on exit
+            0 ->{ save()
+                logger.info { "Exiting Book App" }}
 
 
 
@@ -59,9 +86,10 @@ fun runMenu () {
 }
 
 private val logger = KotlinLogging.logger {}
-
+//autoload on open
 fun main() {
     logger.info { "Book App Started"}
+    load()
     runMenu()
 }
 
@@ -74,9 +102,9 @@ fun addBook(){
     val rating = readlnOrNull()?.toIntOrNull() ?: 1
     print("Genre: ")
     val genre = readlnOrNull() ?: ""
-
+    val isPrivate = readNextBoolean("Keep Private?")
     bookService.addBook(
-        Book(0, title, author, rating, genre, true)
+        Book(0, title, author, rating, genre, isPrivate)
 
     )
     println("book added")
@@ -92,15 +120,47 @@ fun listBooks() {
         }
     }
 }
+fun listReviews() {
+    val reviews = reviewService.getReviews()
+    if (reviews.isEmpty()) {
+        println("No reviews found")
+    } else {
+        reviews.forEach { review ->
+            val title = bookService.findBookbyID(review.bookId)?.title ?: "Unknown book"
+            val username = reviewerService.findReviewerById(review.reviewerId)?.username ?: "Unknown reviewer"
+            println("${review.id}] $title reviewed by $username | Rating: ${review.rating}/5")
+        }
+    }
+}
+fun listReviewers(){
+    val reviewers = reviewerService.getReviewers()
+    if (reviewers.isEmpty()) {
+        println("No reviewers found")
+    } else {
+        reviewers.forEach { reviewer ->
+            println("${reviewer.id}] username: ${reviewer.username}")
+        }
+    }
+}
 
 fun deleteBook() {
     val id = readNextInt("enter ID to delete: ")
 
     if (bookService.deleteBook(id)){
+        reviewService.deleteReviewsForBook(id)
         println ("Your Book was Deleted")
     }
     else {
         println("no book found")
+    }
+}
+fun deleteReview(){
+    val id = readNextInt("enter ID to delete: ")
+    if(reviewService.deleteReview(id)){
+    reviewService.deleteReview(id)
+    println ("Your Review was Deleted")
+} else {
+    println("no review found")
     }
 }
 
@@ -121,17 +181,62 @@ if (bookService.updateBook(id, updated)){
 }
 
 }
-fun save(){
-    try {
-        bookService.store()
-    } catch (e:Exception){
-        System.err.println("Error writing to file $e")
+
+fun addReviewer() {
+    val name = readNextLine("Reviewer name: ")
+    reviewerService.addReviewer(Reviewer(0, name))
+    println("Reviewer added")
+}
+
+fun addReview() {
+    val bookId = readNextInt("Book ID: ")
+    val reviewerId = readNextInt("Reviewer ID: ")
+    val rating = readNextInt("Rating (1-5): ")
+    val comment = readNextLine("Comment: ")
+
+    if (reviewService.addReview(Review(0, bookId, reviewerId, rating, comment))) {
+        println("Review added")
+    } else {
+        println("Could not add review. Check the ids and that the rating is 1-5.")
     }
 }
-fun load(){
+
+fun listReviewsForBook() {
+    val bookId = readNextInt("Book ID: ")
+    val reviews = reviewService.getReviewsForBook(bookId)
+    if (reviews.isEmpty()) {
+        println("No reviews for that book")
+    } else {
+        reviews.forEach { r ->
+            val name = reviewerService.findReviewerById(r.reviewerId)?.username ?: "Unknown"
+            println("${r.rating}/5 by $name: ${r.reviewBody}")
+        }
+    }
+}
+
+
+fun loadFile(file: File, loader: () -> Unit) {
+    if (file.exists()) {
+        try {
+            loader()
+        } catch (e: Exception) {
+            System.err.println("Error reading ${file.name}: $e")
+        }
+    }
+}
+
+fun load() {
+    loadFile(File("books.json")) { bookService.load() }
+    loadFile(File("reviewers.json")) { reviewerService.load() }
+    loadFile(File("reviews.json")) { reviewService.load() }
+}
+
+fun save() {
     try {
-        bookService.load()
-    } catch (e:Exception){
-        System.err.println("Error reading from file $e")
+        bookService.store()
+        reviewerService.store()
+        reviewService.store()
+    } catch (e: Exception) {
+        System.err.println("Error writing to file $e")
     }
 }
