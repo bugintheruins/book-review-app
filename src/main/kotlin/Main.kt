@@ -1,13 +1,14 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
 import service.BookService
 import model.Book
+import persistence.XMLSerializer
 import utils.readNextBoolean
 import utils.readNextInt
 import utils.readNextLine
+import java.io.File
 
 
-
-val bookService = BookService()
+val bookService = BookService(XMLSerializer(File("books.xml")))
 
 
 fun mainMenu(): Int {
@@ -21,6 +22,9 @@ fun mainMenu(): Int {
          > |   2) List all books            |
          > |   3) Update a book             |
          > |   4) Delete a book             |
+         > ----------------------------------
+         > |  5) Save Book                  |
+         > |  6) Load Books                 |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -38,7 +42,13 @@ fun runMenu () {
             2 -> listBooks()
             3 -> updateBook()
             4 -> deleteBook()
+
+            5 -> save()
+            6 -> load()
+
             0 -> logger.info { "Exiting Book App" }
+
+
 
             else -> println("Invalid Option")
         }
@@ -106,4 +116,19 @@ if (bookService.updateBook(id, updated)){
 } else{
     println("Book not found")
 }
+
+}
+fun save(){
+    try {
+        bookService.store()
+    } catch (e:Exception){
+        System.err.println("Error writing to file $e")
+    }
+}
+fun load(){
+    try {
+        bookService.load()
+    } catch (e:Exception){
+        System.err.println("Error reading from file $e")
+    }
 }

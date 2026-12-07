@@ -1,11 +1,22 @@
 package service
 
 import model.Book
+import persistence.Serializer
 
-class BookService {
-    private val books = ArrayList<Book>()
+class BookService (serializerType: Serializer){
+    private var serializer: Serializer = serializerType
+    private var books = ArrayList<Book>()
     private var lastId = 0
     private fun getId(): Int = lastId++
+
+    fun load(){
+        val array = serializer.read(Array<Book>::class.java)
+        books=array.toCollection(ArrayList())
+
+    }
+    fun store(){
+        serializer.write(books)
+    }
 
     fun addBook(book: Book) {
         book.id = getId()

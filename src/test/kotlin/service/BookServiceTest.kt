@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Assertions.*
 import model.Book
+import persistence.XMLSerializer
+import java.io.File
 
 
 private lateinit var emptyBookService: BookService
@@ -26,8 +28,8 @@ class BookServiceTest {
         book3 = Book(0,"Test3", "Author3",5, "sc-ifi", false)
         book4 = Book(0,"Test4", "Author4",4, "horror", true)
         book5 = Book(0,"Test5", "Author5",5, "romance", false)
-        emptyBookService = BookService()
-        populatedBookService = BookService()
+        emptyBookService = BookService(XMLSerializer(File("books.xml")))
+        populatedBookService = BookService(XMLSerializer(File("books.xml")))
 
         populatedBookService.addBook(book1)
         populatedBookService.addBook(book2)
