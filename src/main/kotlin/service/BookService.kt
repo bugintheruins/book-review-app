@@ -32,4 +32,36 @@ class BookService {
     fun findBookbyID(id: Int): Book? {
         return books.find { it.id == id }
     }
+
+    fun numberOfBooks(): Int {
+        return books.size
+    }
+
+    fun numberOfPrivateBooks(): Int{
+        var count = 0
+        for (book in books) {
+            if (book.isPrivate) {
+                count++
+            }
+        }
+        return count
+    }
+
+    fun numberOfPublicBooks(): Int{
+        var count = 0
+        for (book in books) {
+            if (!book.isPrivate) {
+                count++
+            }
+        }
+        return count
+    }
+
+    fun privateNote(id: Int): Boolean {
+        for (book in books) {
+            if (book.id == id && book.isPrivate)
+                return true
+        }
+        return false
+    }
 }
