@@ -6,4 +6,5 @@ data class Book (
     var author: String,
     var rating: Int,
     var genre: String,
+    var isPrivate: Boolean,
 )
